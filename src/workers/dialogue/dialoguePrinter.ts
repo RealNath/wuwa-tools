@@ -7,7 +7,11 @@ export function printDialogues(
   multitextDict: Record<string, string>,
   plotAudioDict: Record<string, any>,
   options: { showStateKeys: boolean, showMissingDialogue: boolean, audioLang?: string },
+  questTypeName?: string,
 ): string[] {
+  let questType = questTypeName?.trim() || ''
+  if (questType.endsWith('Quest')) questType += 's'
+  const questTypePrefix = questType ? `{{Icon/Quest|${questType}}} ` : ''
   let firstPrint = true
   let lastPrintedTip = ''
   const finalOutput: string[] = []
@@ -36,7 +40,7 @@ export function printDialogues(
         if (tipKey && tipKey !== lastPrintedTip) {
           const translatedTip = multitextDict[tipKey] || tipKey
           if (translatedTip.trim()) {
-            finalOutput.push(`;${translatedTip}`)
+            finalOutput.push(`;${questTypePrefix}${translatedTip}`)
           }
           lastPrintedTip = tipKey
         }

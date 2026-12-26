@@ -184,3 +184,8 @@ export async function getMultiTextContent(id: string, lang: lang | 'all' = 'en')
   const fetchedChunk = await getChunkData('multitext', chunkId)
   return lang === 'all' ? fetchedChunk[id] || {} : fetchedChunk[id]?.[lang] || ''
 }
+
+export async function getQuestType(questId: number): Promise<number> {
+  const questData = await fetchData("questdata")
+  return questData[questId]?.["Type"]
+}

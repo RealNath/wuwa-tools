@@ -1,4 +1,4 @@
-import { fetchData, fetchMultiTextDict, fetchFlowstateData } from '@/workers/dataFetcher'
+import { fetchData, fetchMultiTextDict, fetchFlowstateData, getQuestType } from '@/workers/dataFetcher'
 import { getQuestStateKeys, interleaveMissingKeys } from '@/workers/dialogue/questProcessor'
 import { printDialogues } from '@/workers/dialogue/dialoguePrinter'
 
@@ -23,10 +23,12 @@ export async function handleExtractDialogue(eventData: any) {
   const flowstateData = await fetchFlowstateData(flowListNames)
 
   // fetch Multitext Dict and Plot Audio
-  const [multitextDict, plotAudioDict] = await Promise.all([
+  const [multitextDict, plotAudioDict, questType] = await Promise.all([
     fetchMultiTextDict(lang || 'en'),
     fetchData('plotaudio'),
+    getQuestType(questId),
   ])
+  const questTypeName = multitextDict[`QuestType_${questType}_QuestTypeName`] || ''
 
   let finalKeys = stateKeys
   let unplacedKeys: string[] = []
@@ -58,6 +60,7 @@ export async function handleExtractDialogue(eventData: any) {
     multitextDict,
     plotAudioDict,
     options,
+    questTypeName,
   )
 
   if (options.showMissingDialogue && unplacedKeys.length > 0) {
