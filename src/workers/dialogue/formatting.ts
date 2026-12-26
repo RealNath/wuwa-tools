@@ -39,7 +39,8 @@ export function formatDialogue(
 
   line = line.replace(/<te href=(\d+)>(.*?)<\/te>/g, (match, termId, text) => {
     const title = multitextDict[`Term${termId}_Title`] || ''
-    const desc = multitextDict[`Term${termId}_Desc`] || ''
+    let desc = multitextDict[`Term${termId}_Desc`] || ''
+    desc = desc.replace(/\n/g, "<br>")
     return `{{Extra Effect|${text}|${title}|${desc}}}`
   })
 
