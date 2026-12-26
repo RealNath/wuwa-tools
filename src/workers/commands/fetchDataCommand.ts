@@ -15,18 +15,12 @@ export async function handleFetchData(eventData: any) {
     const mt = await fetchMultiTextDict(lang || 'en')
 
     // filter out a bunch of blank quest names
-    const items = data.reduce((acc: any[], item: any) => {
-      const tidName = item.Data?.TidName
-      const questName = mt[tidName]
-
-      if (questName && questName.trim() !== '') {
-        acc.push({
-          QuestId: item.QuestId,
-          QuestName: questName,
-        })
-      }
-      return acc
-    }, [])
+    const items = Object.entries(data).flatMap(([questId, item]: [string, any]) => {
+      const questName = mt[item?.TidName]
+      return questName && questName.trim() !== ''
+        ? [{ QuestId: Number(questId), QuestName: questName }]
+        : []
+    })
     self.postMessage({
       status: 'success',
       data: limit ? items.slice(0, limit) : items,

@@ -54,6 +54,8 @@ export async function fetchData(
     url = `${baseUrl}/plothandbook.json`
   } else if (type === 'questdata') {
     url = `${baseUrl}/questdata.json`
+    // invalidate older cached arrays
+    cacheKey = `questdata-dict-${version}`
   } else if (type === 'questnodedata') {
     url = `${baseUrl}/questnodedata.json`
   } else if (type === 'plotaudio') {
