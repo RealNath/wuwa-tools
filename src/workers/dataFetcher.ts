@@ -1,7 +1,7 @@
 import { get, set } from 'idb-keyval'
 
 let currentDataVersion: string | null = null
-type lang = 'de' | 'en' | 'es' | 'fr' | 'ja' | 'ko' | 'pt' | 'th' | 'zh-Hans' | 'zh-Hant'
+type lang = 'de' | 'en' | 'es' | 'fr' | 'ja' | 'ko' | 'pt' | 'ru' | 'th' | 'zh-Hans' | 'zh-Hant'
 
 export async function getDataVersion(): Promise<string> {
   if (currentDataVersion) return currentDataVersion

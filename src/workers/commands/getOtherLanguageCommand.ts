@@ -45,12 +45,27 @@ export async function handleGetOtherLanguageById(eventData: any) {
     es: itemData['es'] || '',
     th: itemData['th'] || '',
     pt: itemData['pt'] || '',
+    ru: itemData['ru'] || '',
   }
 
   self.postMessage({
     status: 'success',
     command: 'get_other_language_by_id',
     id: id,
-    data: `{{Other Languages\n|en   = ${dict['en']}\n|zhs  = ${dict['zh-Hans']}\n|zht  = ${dict['zh-Hant']}\n|ja   = ${dict['ja']}\n|ko   = ${dict['ko']}\n|fr   = ${dict['fr']}\n|de   = ${dict['de']}\n|es   = ${dict['es']}\n|th   = ${dict['th']}\n|pt   = ${dict['pt']}\n}}`,
+    data: [
+      '{{Other Languages',
+      `|en   = ${dict['en']}`,
+      `|zhs  = ${dict['zh-Hans']}`,
+      `|zht  = ${dict['zh-Hant']}`,
+      `|ja   = ${dict['ja']}`,
+      `|ko   = ${dict['ko']}`,
+      `|fr   = ${dict['fr']}`,
+      `|de   = ${dict['de']}`,
+      `|es   = ${dict['es']}`,
+      `|th   = ${dict['th']}`,
+      `|pt   = ${dict['pt']}`,
+      `|ru   = ${dict['ru']}`,
+      '}}',
+    ].join('\n'),
   })
 }
