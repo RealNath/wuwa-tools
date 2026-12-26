@@ -3,16 +3,29 @@ import { get, set } from 'idb-keyval'
 let currentDataVersion: string | null = null
 type lang = 'de' | 'en' | 'es' | 'fr' | 'ja' | 'ko' | 'pt' | 'ru' | 'th' | 'zh-Hans' | 'zh-Hant'
 
+type DataType =
+  | 'multitext'
+  | 'plothandbook'
+  | 'questdata'
+  | 'questnodedata'
+  | 'plotaudio'
+  | 'flow'
+  | 'dungeonpackinfo'
+  | 'solarschoolflow'
+  | `${string}.json`
+
+function getBaseUrl(): string {
+  const isLocal = self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1'
+  return !isLocal
+    ? 'https://raw.githubusercontent.com/realnath/wuwa-tools/refs/heads/data'
+    : '/data'
+}
+
 export async function getDataVersion(): Promise<string> {
   if (currentDataVersion) return currentDataVersion
 
-  const isLocal = self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1'
-  const baseUrl = !isLocal
-    ? 'https://raw.githubusercontent.com/realnath/wuwa-tools/refs/heads/data'
-    : '/data'
-
   try {
-    const response = await fetch(`${baseUrl}/version.json?v=${Date.now()}`)
+    const response = await fetch(`${getBaseUrl()}/version.json?v=${Date.now()}`)
     if (response.ok) {
       const data = await response.json()
       currentDataVersion = data.version
@@ -26,23 +39,9 @@ export async function getDataVersion(): Promise<string> {
   return currentDataVersion
 }
 
-export async function fetchData(
-  type:
-    | 'multitext'
-    | 'plothandbook'
-    | 'questdata'
-    | 'questnodedata'
-    | 'plotaudio'
-    | 'flow'
-    | 'dungeonpackinfo'
-    | 'solarschoolflow',
-  lang?: lang,
-) {
+export async function fetchData(type: DataType, lang?: lang) {
   const version = await getDataVersion()
-  const isLocal = self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1'
-  const baseUrl = !isLocal
-    ? 'https://raw.githubusercontent.com/realnath/wuwa-tools/refs/heads/data'
-    : '/data'
+  const baseUrl = getBaseUrl()
 
   let url = ''
   let cacheKey = `${type}-${version}`
@@ -50,24 +49,13 @@ export async function fetchData(
   if (type === 'multitext') {
     url = `${baseUrl}/multitext/multitext_${lang || 'en'}.json`
     cacheKey = `multitext-${lang || 'en'}-${version}`
-  } else if (type === 'plothandbook') {
-    url = `${baseUrl}/plothandbook.json`
-  } else if (type === 'questdata') {
-    url = `${baseUrl}/questdata.json`
-    // invalidate older cached arrays
-    cacheKey = `questdata-dict-${version}`
-  } else if (type === 'questnodedata') {
-    url = `${baseUrl}/questnodedata.json`
-  } else if (type === 'plotaudio') {
-    url = `${baseUrl}/plotaudio.json`
-  } else if (type === 'flow') {
-    url = `${baseUrl}/flow.json`
-  } else if (type === 'dungeonpackinfo') {
-    url = `${baseUrl}/dungeonpackinfo.json`
-  } else if (type === 'solarschoolflow') {
-    url = `${baseUrl}/solarschoolflow.json`
   } else {
-    throw new Error(`Unsupported type: ${type}`)
+    const file = type.endsWith('.json') ? type : `${type}.json`
+    url = `${baseUrl}/${file}`
+    if (type === 'questdata') {
+      // invalidate older cached arrays
+      cacheKey = `questdata-dict-${version}`
+    }
   }
 
   // find and load from persistent storage
@@ -145,12 +133,7 @@ export async function getChunkData(type: 'multitext' | 'flowstate', chunkId: str
   }
 
   try {
-    const isLocal = self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1'
-    const baseUrl = !isLocal
-      ? 'https://raw.githubusercontent.com/realnath/wuwa-tools/refs/heads/data'
-      : '/data'
-
-    const url = `${baseUrl}/${type}/${type}_chunks/chunk_${chunkId}.json`
+    const url = `${getBaseUrl()}/${type}/${type}_chunks/chunk_${chunkId}.json`
 
     const response = await fetch(`${url}?v=${Date.now()}`) // bypass HTTP cache since we use IDB
     if (!response.ok) throw new Error(`Failed to load chunk ${chunkId}`)
@@ -188,6 +171,6 @@ export async function getMultiTextContent(id: string, lang: lang | 'all' = 'en')
 }
 
 export async function getQuestType(questId: number): Promise<number> {
-  const questData = await fetchData("questdata")
-  return questData[questId]?.["Type"]
+  const questData = await fetchData('questdata')
+  return questData[questId]?.['Type']
 }

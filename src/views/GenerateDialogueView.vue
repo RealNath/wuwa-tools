@@ -1,30 +1,13 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { Input } from '@/components/ui/input'
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuPortal,
-  DropdownMenuSeparator,
-  DropdownMenuShortcut,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { Button } from '@/components/ui/button'
+import { DropdownMenuCheckboxItem } from '@/components/ui/dropdown-menu'
 import DataWorker from '../workers/dataWorker?worker'
 import type { TabsPaneContext } from 'element-plus'
 import QuestListTable from '@/components/QuestListTable.vue'
 import SolarSchoolDialogue from '@/components/SolarSchoolDialogue.vue'
-import LanguageRadioGroup from '@/components/LanguageRadioGroup.vue'
+import DialogueOptionsMenu from '@/components/DialogueOptionsMenu.vue'
 
-const audioLangs = ['None', 'en', 'ja', 'ko', 'zh']
 const audioLangPosition = ref<string>('en')
 const langPosition = ref<string>('en')
 
@@ -104,45 +87,18 @@ onUnmounted(() => {
             placeholder="QuestId (e.g '119000000')."
           >
           </Input>
-          <DropdownMenu>
-            <DropdownMenuTrigger as-child>
-              <Button variant="outline" class="px-4" :disabled="isLoading">Options</Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent class="w-full">
-              <DropdownMenuGroup>
-                <DropdownMenuLabel>Options</DropdownMenuLabel>
-                <DropdownMenuCheckboxItem v-model="showStateKeys" @select.prevent>
-                  Show StateKeys
-                </DropdownMenuCheckboxItem>
+          <DialogueOptionsMenu
+            v-model:audio-lang="audioLangPosition"
+            v-model:lang="langPosition"
+          >
+            <DropdownMenuCheckboxItem v-model="showStateKeys" @select.prevent>
+              Show StateKeys
+            </DropdownMenuCheckboxItem>
 
-                <DropdownMenuCheckboxItem v-model="showMissingDialogue" @select.prevent>
-                  Missing Dialogue
-                </DropdownMenuCheckboxItem>
-              </DropdownMenuGroup>
-
-              <DropdownMenuSeparator />
-
-              <DropdownMenuGroup>
-                <DropdownMenuLabel>Audio Language</DropdownMenuLabel>
-                <DropdownMenuRadioGroup v-model="audioLangPosition">
-                  <DropdownMenuRadioItem
-                    v-for="audioLang in audioLangs"
-                    :key="audioLang"
-                    :value="audioLang"
-                  >
-                    {{ audioLang }}
-                  </DropdownMenuRadioItem>
-                </DropdownMenuRadioGroup>
-              </DropdownMenuGroup>
-
-              <DropdownMenuSeparator />
-
-              <DropdownMenuGroup>
-                <DropdownMenuLabel>Dialogue Language</DropdownMenuLabel>
-                <LanguageRadioGroup v-model="langPosition" />
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
+            <DropdownMenuCheckboxItem v-model="showMissingDialogue" @select.prevent>
+              Missing Dialogue
+            </DropdownMenuCheckboxItem>
+          </DialogueOptionsMenu>
         </div>
 
         <div v-if="isLoading">Loading data...</div>

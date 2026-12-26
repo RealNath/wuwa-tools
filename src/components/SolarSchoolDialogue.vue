@@ -1,21 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+import { DropdownMenuCheckboxItem } from '@/components/ui/dropdown-menu'
 import { Button } from '@/components/ui/button'
-import LanguageRadioGroup from '@/components/LanguageRadioGroup.vue'
+import DialogueOptionsMenu from '@/components/DialogueOptionsMenu.vue'
 import DataWorker from '../workers/dataWorker?worker'
-
-const audioLangs = ['None', 'en', 'ja', 'ko', 'zh']
 
 const flowListNames = ref<string[]>([])
 const listCounts = ref<Record<string, number>>({})
@@ -131,45 +119,19 @@ onUnmounted(() => {
         Generate ({{ selectedLists.length }})
       </Button>
 
-      <DropdownMenu>
-        <DropdownMenuTrigger as-child>
-          <Button variant="outline" class="px-4" :disabled="isLoading">Options</Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent class="w-full">
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>Options</DropdownMenuLabel>
-            <DropdownMenuCheckboxItem v-model="showListHeaders" @select.prevent>
-              Show List Headers
-            </DropdownMenuCheckboxItem>
+      <DialogueOptionsMenu
+        v-model:audio-lang="audioLangPosition"
+        v-model:lang="langPosition"
+        :disabled="isLoading"
+      >
+        <DropdownMenuCheckboxItem v-model="showListHeaders" @select.prevent>
+          Show List Headers
+        </DropdownMenuCheckboxItem>
 
-            <DropdownMenuCheckboxItem v-model="showStateKeys" @select.prevent>
-              Show StateKeys
-            </DropdownMenuCheckboxItem>
-          </DropdownMenuGroup>
-
-          <DropdownMenuSeparator />
-
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>Audio Language</DropdownMenuLabel>
-            <DropdownMenuRadioGroup v-model="audioLangPosition">
-              <DropdownMenuRadioItem
-                v-for="audioLang in audioLangs"
-                :key="audioLang"
-                :value="audioLang"
-              >
-                {{ audioLang }}
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuGroup>
-
-          <DropdownMenuSeparator />
-
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>Dialogue Language</DropdownMenuLabel>
-            <LanguageRadioGroup v-model="langPosition" />
-          </DropdownMenuGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
+        <DropdownMenuCheckboxItem v-model="showStateKeys" @select.prevent>
+          Show StateKeys
+        </DropdownMenuCheckboxItem>
+      </DialogueOptionsMenu>
     </div>
 
     <div v-if="isLoadingLists" class="text-muted-foreground">Loading flow lists...</div>

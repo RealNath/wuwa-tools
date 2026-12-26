@@ -90,6 +90,7 @@ export async function handleExtractDialogue(eventData: any) {
       multitextDict,
       plotAudioDict,
       options,
+      questTypeName,
     )
     finalOutput = finalOutput.concat(missingOutput)
   }
