@@ -4,7 +4,7 @@ import path from 'path'
 const REPO_URL = 'https://api.github.com/repos/Arikatsu/WutheringWaves_Data'
 const RAW_URL = 'https://raw.githubusercontent.com/Arikatsu/WutheringWaves_Data/refs/heads'
 
-const LANGUAGES = ['de', 'en', 'es', 'fr', 'ja', 'ko', 'pt', 'th', 'zh-Hans', 'zh-Hant']
+const LANGUAGES = ['de', 'en', 'es', 'fr', 'ja', 'ko', 'pt', 'ru', 'th', 'zh-Hans', 'zh-Hant']
 
 async function fetchJson(url: string): Promise<any> {
   console.log(`Fetching ${url}...`)
