@@ -6,15 +6,32 @@ const RAW_URL = 'https://raw.githubusercontent.com/Arikatsu/WutheringWaves_Data/
 
 const LANGUAGES = ['de', 'en', 'es', 'fr', 'ja', 'ko', 'pt', 'ru', 'th', 'zh-Hans', 'zh-Hant']
 
+const FETCH_RETRIES = 4
+const RETRY_DELAY_MS = 1000
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
 async function fetchJson(url: string): Promise<any> {
-  console.log(`Fetching ${url}...`)
-  const headers: Record<string, string> = { 'User-Agent': 'Node.js' }
-  if (process.env.GITHUB_TOKEN) {
-    headers['Authorization'] = `token ${process.env.GITHUB_TOKEN}`
+  for (let attempt = 1; attempt <= FETCH_RETRIES; attempt++) {
+    try {
+      console.log(`Fetching ${url}...`)
+      const headers: Record<string, string> = { 'User-Agent': 'Node.js' }
+      if (process.env.GITHUB_TOKEN) {
+        headers['Authorization'] = `token ${process.env.GITHUB_TOKEN}`
+      }
+      const res = await fetch(url, { headers })
+      if (!res.ok) {
+        throw new Error(`Failed to fetch ${url}: ${res.status} ${res.statusText}`)
+      }
+      return await res.json()
+    } catch (e) {
+      if (attempt === FETCH_RETRIES) throw e
+      console.warn(`Retrying ${url} (attempt ${attempt}/${FETCH_RETRIES}):`, e)
+      await sleep(RETRY_DELAY_MS * attempt)
+    }
   }
-  const res = await fetch(url, { headers })
-  if (!res.ok) throw new Error(`Failed to fetch ${url}: ${res.statusText}`)
-  return res.json()
 }
 
 async function ensureDir(dir: string) {
@@ -44,16 +61,12 @@ async function optimizeMultiText(version: string, outDir: string) {
 
       for (const chunk of chunks) {
         const url = `${RAW_URL}/${version}/Textmaps/${lang}/${chunk}/MultiText.json`
-        try {
-          const data = await fetchJson(url)
-          for (const item of data) {
-            if (!item.Id) continue
-            if (chunk === 'multi_text' && item.RedirectDbIndex === 1) continue
+        const data = await fetchJson(url)
+        for (const item of data) {
+          if (!item.Id) continue
+          if (chunk === 'multi_text' && item.RedirectDbIndex === 1) continue
 
-            dict[item.Id] = item.Content
-          }
-        } catch (e) {
-          console.warn(`Skipping ${chunk} for ${lang}:`, e)
+          dict[item.Id] = item.Content
         }
       }
 
@@ -141,6 +154,7 @@ async function optimizeFlowState(version: string, outDir: string) {
     console.log(`Saved ${Object.keys(chunksData).length} chunk files to flowstate_chunks/`)
   } catch (e) {
     console.warn(e)
+    throw e
   }
 }
 
@@ -178,6 +192,7 @@ async function optimizePlotHandbook(version: string, outDir: string) {
     console.log(`Saved ${outFile}`)
   } catch (e) {
     console.warn(`Failed to process PlotHandbook:`, e)
+    throw e
   }
 }
 
@@ -198,6 +213,7 @@ async function optimizeQuestData(version: string, outDir: string) {
     console.log(`Saved ${outFile}`)
   } catch (e) {
     console.warn('Failed to process QuestData: ', e)
+    throw e
   }
 }
 
@@ -218,6 +234,7 @@ async function optimizeQuestNodeData(version: string, outDir: string) {
     console.log(`Saved ${outFile}`)
   } catch (e) {
     console.warn('Failed to process QuestNodeData: ', e)
+    throw e
   }
 }
 
@@ -241,6 +258,7 @@ async function optimizeFlowData(version: string, outDir: string) {
     console.log(`Saved ${outFile} (Keys: ${Object.keys(optimized).length})`)
   } catch (e) {
     console.warn('Failed to process flow: ', e)
+    throw e
   }
 }
 
@@ -264,6 +282,7 @@ async function optimizeSolarSchoolFlow(version: string, outDir: string) {
     console.log(`Saved ${outFile} (Lists: ${Object.keys(optimized).length})`)
   } catch (e) {
     console.warn('Failed to process SolarSchool flow: ', e)
+    throw e
   }
 }
 
@@ -280,6 +299,7 @@ async function optimizeDungeonPackInfo(version: string, outDir: string) {
     console.log(`Saved ${outFile} (Dungeons: ${optimized.length})`)
   } catch (e) {
     console.warn('Failed to process DungeonPackInfo: ', e)
+    throw e
   }
 }
 
@@ -309,6 +329,7 @@ async function optimizePlotAudio(version: string, outDir: string) {
     console.log(`Saved ${outFile} (Keys: ${Object.keys(optimized).length})`)
   } catch (e) {
     console.warn('Failed to process plot_audio: ', e)
+    throw e
   }
 }
 
@@ -347,4 +368,7 @@ async function main() {
   console.log('All data optimized successfully!')
 }
 
-main().catch(console.error)
+main().catch((error) => {
+  console.error(error)
+  process.exit(1)
+})
