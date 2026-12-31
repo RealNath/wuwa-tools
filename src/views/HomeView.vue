@@ -50,7 +50,8 @@ async function disableCache() {
     <div class="intro text-lg">
       Welcome to RealNath's Wuthering Waves Tools (because saccharose.wiki's data is outdated
       lol).<br />
-      This is made especially to help Wuthering Waves Fandom Wiki editing.<br />
+      This is made especially to help with
+      <a href="https://wutheringwaves.wiki.gg">Wuthering Waves Wiki</a> (wiki.gg) editing.<br />
       This website is frontend only (I don't have budget for backend hosting, and it's not a serious
       project. I made it in free time).<br /><br />
       The data will be downloaded and cached to your device. This should take a few seconds for new
